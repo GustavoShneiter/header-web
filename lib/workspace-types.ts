@@ -1,4 +1,4 @@
-export type Task = {id:string;owner_id:string;parent_id:string|null;is_parent:boolean;title:string;weekday:number;period:string;completed:boolean;position:number;description:string;due_time:string;kind:"check"|"list"|"note";background:string;text_color:string;accent:string;updated_at?:string};
+export type Task = {scheduled_date?:string;id:string;owner_id:string;parent_id:string|null;is_parent:boolean;title:string;weekday:number;period:string;completed:boolean;position:number;description:string;due_time:string;kind:"check"|"list"|"note";background:string;text_color:string;accent:string;updated_at?:string};
 export type Event = {id:string;owner_id:string;title:string;date:string;time:string;type:string;description:string;color:string;completed:boolean};
 export type Habit = {id:string;owner_id:string;title:string;goal:string;days:number[];completions:string[];color:string;archived:boolean;created_at?:string};
 export type Challenge = {id:string;owner_id:string;title:string;situation:string;desired:string;strategy:string;checks:{date:string;score:number;note:string}[];archived:boolean};

@@ -30,3 +30,15 @@ O navegador nunca recebe a senha do banco. Todas as leituras e gravações passa
 - Fluxo completo: cadastro → sessão → criação de item → atualização do Neon → recarregamento da interface
 
 O esquema dos dados do aplicativo está em `db/neon.sql`. O script `npm run db:workspace` usa `DATABASE_URL` do arquivo local e aplica esse esquema de forma idempotente.
+
+## Correção de planejamento por data · 2.9.2
+
+As tarefas agora possuem `scheduled_date`. A interface filtra pela data selecionada, e movimentações preservam a hierarquia e atualizam todo o grupo. O editor mostra a data real e a tarefa mãe com a data dela; os seletores são nativos para maior estabilidade no celular.
+
+Aplicar `db/neon.sql` no banco correto antes da publicação e novamente ao terminar a troca de versão para preencher eventuais registros gravados pela API antiga durante a implantação. O preenchimento ocorre apenas nos registros sem data e preserva todos os IDs e conteúdos. Atribui os registros antigos à semana atual de São Paulo uma única vez. Não apagar tarefas para limpar semanas.
+
+Android 2.9.2 deve ser usado junto com esta API para sincronizar as datas entre dispositivos. Sem atualizar o backend, datas continuam disponíveis localmente no APK, mas a versão anterior da API não as persiste.
+
+Verificações: `node --test lib/planner.test.mjs`, `npx tsc --noEmit`. O servidor isolado de interface aceita `PLANNER_QA=1`; usa memória e não acessa o banco real.
+
+A publicação na Vercel executa `scripts/build-vercel.mjs`: compila a aplicação e, após sucesso, aplica a migração de datas em transação. A primeira leitura também fixa datas de registros legados gravados durante a troca de versão.

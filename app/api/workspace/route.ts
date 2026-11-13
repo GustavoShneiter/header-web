@@ -1,3 +1,4 @@
+import {taskDate} from "@/lib/planner.mjs";
 import {headers} from "next/headers";
 import {auth} from "@/lib/auth";
 import {getDatabase} from "@/lib/database";
@@ -16,7 +17,7 @@ export async function GET(){
  if(!ownerId)return badRequest("Não autorizado.",401);
  const sql=getDatabase();
  const [tasks,events,habits,challenges,finance,profiles]=await Promise.all([
-  sql`select * from header_tasks where owner_id=${ownerId} order by position asc`,
+  sql`with dated as (update header_tasks set scheduled_date=to_char(date_trunc('week',now() at time zone 'America/Sao_Paulo')::date+((weekday+6)%7),'YYYY-MM-DD') where owner_id=${ownerId} and scheduled_date is null returning *) select * from dated union all select * from header_tasks where owner_id=${ownerId} and scheduled_date is not null order by position asc`,
   sql`select * from header_events where owner_id=${ownerId} order by date asc,time asc`,
   sql`select * from header_habits where owner_id=${ownerId} order by created_at asc`,
   sql`select * from header_challenges where owner_id=${ownerId} order by created_at asc`,
@@ -35,7 +36,7 @@ export async function POST(request:Request){
  const sql=getDatabase();
  for(const source of body.rows){
   if(body.table==="header_tasks"){
-   await sql`insert into header_tasks (id,owner_id,parent_id,is_parent,title,weekday,period,completed,position,description,due_time,kind,background,text_color,accent,updated_at) values (${String(source.id)},${ownerId},${source.parent_id?String(source.parent_id):null},${Boolean(source.is_parent)},${String(source.title??"")},${Number(source.weekday??0)},${String(source.period??"morning")},${Boolean(source.completed)},${Number(source.position??0)},${String(source.description??"")},${String(source.due_time??"")},${String(source.kind??"check")},${String(source.background??"")},${String(source.text_color??"")},${String(source.accent??"")},now()) on conflict (id) do update set parent_id=excluded.parent_id,is_parent=excluded.is_parent,title=excluded.title,weekday=excluded.weekday,period=excluded.period,completed=excluded.completed,position=excluded.position,description=excluded.description,due_time=excluded.due_time,kind=excluded.kind,background=excluded.background,text_color=excluded.text_color,accent=excluded.accent,updated_at=now() where header_tasks.owner_id=${ownerId}`;
+   await sql`insert into header_tasks (scheduled_date,id,owner_id,parent_id,is_parent,title,weekday,period,completed,position,description,due_time,kind,background,text_color,accent,updated_at) values (${String(source.scheduled_date||taskDate(source))},${String(source.id)},${ownerId},${source.parent_id?String(source.parent_id):null},${Boolean(source.is_parent)},${String(source.title??"")},${Number(source.weekday??0)},${String(source.period??"morning")},${Boolean(source.completed)},${Number(source.position??0)},${String(source.description??"")},${String(source.due_time??"")},${String(source.kind??"check")},${String(source.background??"")},${String(source.text_color??"")},${String(source.accent??"")},now()) on conflict (id) do update set scheduled_date=case when ${Boolean(source.scheduled_date)} then excluded.scheduled_date else header_tasks.scheduled_date end,parent_id=excluded.parent_id,is_parent=excluded.is_parent,title=excluded.title,weekday=excluded.weekday,period=excluded.period,completed=excluded.completed,position=excluded.position,description=excluded.description,due_time=excluded.due_time,kind=excluded.kind,background=excluded.background,text_color=excluded.text_color,accent=excluded.accent,updated_at=now() where header_tasks.owner_id=${ownerId}`;
   }else if(body.table==="header_events"){
    await sql`insert into header_events (id,owner_id,title,date,time,type,description,color,completed,updated_at) values (${String(source.id)},${ownerId},${String(source.title??"")},${String(source.date??"")},${String(source.time??"")},${String(source.type??"")},${String(source.description??"")},${String(source.color??"")},${Boolean(source.completed)},now()) on conflict (id) do update set title=excluded.title,date=excluded.date,time=excluded.time,type=excluded.type,description=excluded.description,color=excluded.color,completed=excluded.completed,updated_at=now() where header_events.owner_id=${ownerId}`;
   }else if(body.table==="header_habits"){

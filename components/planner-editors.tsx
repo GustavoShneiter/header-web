@@ -2,12 +2,12 @@
 import { useState,type FormEvent } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Choice,Field,Modal } from "./planner-fields";
-import { dayNames,periods,canParent } from "@/lib/planner.mjs";
+import { taskDate,parseDate,dayNames,periods,canParent } from "@/lib/planner.mjs";
 import type { Task,Event,Habit,Challenge } from "@/lib/workspace-types";
 
 function errorText(error:unknown){return error instanceof Error?error.message:"Não foi possível salvar. Tente novamente.";}
 export function TaskEditor({initial,tasks,onSave,onClose}:{initial:Task;tasks:Task[];onSave:(task:Task)=>Promise<void>;onClose:()=>void}){
-  const [draft,setDraft]=useState(initial);const [busy,setBusy]=useState(false);const [error,setError]=useState("");
+  const [draft,setDraft]=useState({...initial,scheduled_date:taskDate(initial)});const [busy,setBusy]=useState(false);const [error,setError]=useState("");
   const existing=tasks.some(t=>t.id===initial.id);
   const patch=(part:Partial<Task>)=>setDraft(d=>({...d,...part}));
   const type=draft.is_parent&&draft.kind==="check"?"group":draft.kind;
@@ -16,15 +16,15 @@ export function TaskEditor({initial,tasks,onSave,onClose}:{initial:Task;tasks:Ta
     if(!canParent(tasks,draft.id,draft.parent_id))throw new Error("Uma tarefa não pode ficar dentro de suas próprias subtarefas.");
     await onSave({...draft,title:draft.title.trim()});onClose();
   }catch(e){setError(errorText(e));}finally{setBusy(false);}}
-  return <Modal title={existing?"Editar tarefa":"Nova tarefa"} description="Organize o que fazer, quando fazer e como visualizar." onClose={()=>{if(!busy)onClose();}}>
+  return <Modal title={existing?"Editar tarefa":"Nova tarefa"} description="Esta tarefa fica somente na data escolhida. Outras semanas começam vazias." onClose={()=>{if(!busy)onClose();}}>
     <form className="editor-form" onSubmit={submit}><fieldset disabled={busy}>
       <Field label="Título"><input autoFocus required maxLength={240} value={draft.title} onChange={e=>patch({title:e.target.value})} placeholder="O que você quer organizar?"/></Field>
       <div className="form-grid"><Choice label="Tipo de elemento" value={type} onChange={v=>patch({kind:(v==="group"?"check":v) as Task["kind"],is_parent:v==="group"||v==="list"})} options={[{value:"check",label:"Tarefa com checkbox"},{value:"group",label:"Tarefa-mãe / grupo"},{value:"list",label:"Lista de itens"},{value:"note",label:"Anotação sem checkbox"}]}/>
-      <Choice label="Dentro de" value={draft.parent_id??"none"} onChange={v=>{const parent=tasks.find(t=>t.id===v);patch({parent_id:v==="none"?null:v,...(parent?{weekday:parent.weekday,period:parent.period}:{})});}} options={[{value:"none",label:"Nenhuma tarefa-mãe"},...tasks.filter(t=>canParent(tasks,draft.id,t.id)).map(t=>({value:t.id,label:t.title}))]}/></div>
-      <div className="form-grid three"><Choice label="Dia da semana" value={String(draft.weekday)} onChange={v=>patch({weekday:Number(v)})} options={dayNames.map((label,value)=>({value:String(value),label}))}/>
-      <Choice label="Período" value={draft.period} onChange={v=>patch({period:v})} options={periods.map(p=>({value:p.id,label:p.label}))}/>
+      <Choice label="Dentro de" value={draft.parent_id??"none"} onChange={v=>{const parent=tasks.find(t=>t.id===v);patch({parent_id:v==="none"?null:v,...(parent?{scheduled_date:taskDate(parent),weekday:parent.weekday,period:parent.period}:{})});}} options={[{value:"none",label:"Nenhuma tarefa-mãe"},...tasks.filter(t=>canParent(tasks,draft.id,t.id)).map(t=>({value:t.id,label:t.title+" · "+taskDate(t)}))]}/></div>
+      <div className="form-grid three"><Field label="Data da tarefa"><input type="date" required readOnly={!!draft.parent_id} value={draft.scheduled_date} onChange={e=>{if(e.target.value)patch({scheduled_date:e.target.value,weekday:parseDate(e.target.value).getDay()});}}/></Field>
+      <Choice label="Período" value={draft.period} onChange={v=>patch({period:v,parent_id:null})} options={periods.map(p=>({value:p.id,label:p.label}))}/>
       <Field label="Horário (opcional)"><input type="time" value={draft.due_time} onChange={e=>patch({due_time:e.target.value})}/></Field></div>
-      {draft.parent_id&&<p className="helper-text">A subtarefa acompanha o dia e período da tarefa-mãe. Se mudar para outro período, ela será independente.</p>}
+      {draft.parent_id&&<p className="helper-text">A subtarefa acompanha a data e o período da tarefa mãe. Mudar o período torna a tarefa independente.</p>}
       <Field label="Descrição"><textarea rows={3} value={draft.description} onChange={e=>patch({description:e.target.value})} placeholder="Detalhes, lembretes ou contexto…"/></Field>
       <div className="color-fields">
         <Field label="Cor de destaque"><input aria-label="Cor de destaque" type="color" value={draft.accent||"#8b70db"} onChange={e=>patch({accent:e.target.value})}/></Field>

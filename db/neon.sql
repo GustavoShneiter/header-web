@@ -85,3 +85,12 @@ create table if not exists header_finance_items (
   updated_at timestamptz not null default now()
 );
 create index if not exists header_finance_owner_created_idx on header_finance_items(owner_id,created_at desc);
+
+-- One occurrence per task. Backfill legacy rows to the current São Paulo week once.
+alter table header_tasks add column if not exists scheduled_date text;
+update header_tasks set scheduled_date=to_char(
+ date_trunc('week', now() at time zone 'America/Sao_Paulo')::date + ((weekday+6)%7), 'YYYY-MM-DD')
+ where scheduled_date is null;
+-- Nullable during rollout so older API versions can still write until deployment completes.
+create index if not exists header_tasks_owner_date_idx on header_tasks(owner_id,scheduled_date);
+update header_tasks set period='evening' where period='night';

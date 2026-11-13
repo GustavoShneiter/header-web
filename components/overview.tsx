@@ -4,7 +4,7 @@ import {useState} from "react";
 import {ArrowUpRight,ArrowRight,Flame,Check,Plus,Sun,Sunset,Moon,CalendarDays,Clock3,Leaf,Target,CheckCheck} from "lucide-react";
 import {Checkbox} from "./ui/checkbox";
 import {Select,SelectTrigger,SelectValue,SelectContent,SelectItem} from "./ui/select";
-import {dateKey,weekDays,dayNames,habitStreak,periods} from "@/lib/planner.mjs";
+import {taskOnDate,dateKey,weekDays,dayNames,habitStreak,periods} from "@/lib/planner.mjs";
 import type {Task,Event,Habit,Preferences} from "@/lib/workspace-types";
 import "./overview.css";
 
@@ -21,7 +21,7 @@ export default function Overview(p:Props){
  const active=habits.filter(h=>!h.archived),scheduled=active.filter(h=>h.days.includes(today.getDay()));
  const featured=active.find(h=>h.id===selectedHabit)||active.slice().sort((a,b)=>habitStreak(b,today)-habitStreak(a,today))[0];
  const streak=featured?habitStreak(featured,today):0;
- const daily=tasks.filter(t=>t.weekday===today.getDay());
+ const daily=tasks.filter(t=>taskOnDate(t,today));
  const actionable=daily.filter(t=>t.kind==="check"&&!t.is_parent);
  const done=actionable.filter(t=>t.completed).length,remaining=actionable.length-done;
  const habitDone=scheduled.filter(h=>h.completions.includes(key)).length;

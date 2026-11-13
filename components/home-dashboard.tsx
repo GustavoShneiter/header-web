@@ -3,7 +3,7 @@
 import {useEffect,useRef,useState} from "react";
 import {motion} from "motion/react";
 import {ChevronLeft,ChevronRight} from "lucide-react";
-import {dateKey} from "@/lib/planner.mjs";
+import {taskOnDate,dateKey} from "@/lib/planner.mjs";
 import type {Challenge,Event,Habit,Task} from "@/lib/workspace-types";
 
 type Props={today:Date;tasks:Task[];events:Event[];habits:Habit[];challenges:Challenge[];onWeek:()=>void;onCalendar:(date:string)=>void;onHabit:()=>void;onChallenge:()=>void};
@@ -17,7 +17,7 @@ export default function HomeDashboard({today,tasks,events,habits,challenges,onWe
   const startX=useRef(0);
   const dates=Array.from({length:121},(_,index)=>{const date=new Date(today.getFullYear(),today.getMonth(),today.getDate()+index-30,12);return {date,key:dateKey(date)};});
   useEffect(()=>{anchor.current?.scrollIntoView({block:"nearest",inline:"center"});},[todayKey]);
-  const todayTasks=tasks.filter(task=>task.weekday===today.getDay()&&!task.parent_id);
+  const todayTasks=tasks.filter(task=>taskOnDate(task,today)&&!task.parent_id);
   const taskDone=todayTasks.filter(task=>task.completed).length;
   const todayEvents=events.filter(event=>event.date===todayKey);
   const todayHabits=habits.filter(habit=>!habit.archived&&habit.days.includes(today.getDay()));
