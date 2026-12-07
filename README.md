@@ -31,6 +31,16 @@ O navegador nunca recebe a senha do banco. Todas as leituras e gravações passa
 
 O esquema dos dados do aplicativo está em `db/neon.sql`. O script `npm run db:workspace` usa `DATABASE_URL` do arquivo local e aplica esse esquema de forma idempotente.
 
+## Modern design e temas da conta
+
+Perfil → Seus temas permite baixar e aplicar Modern design, com seis áreas conectadas aos dados reais da conta. Header original permanece disponível. Verde neon é uma sétima cor e funciona com ambos os visuais.
+
+Preferências são mescladas por campo em `/api/profile`, com autenticação da sessão e biblioteca aditiva de temas. Outros dispositivos recebem a escolha no carregamento, ao voltar à janela e na atualização periódica de 30 segundos. Android requer versão 2.10.0 ou superior.
+
+O planejamento mostra apenas o dia selecionado, inclusive no computador, organizado em manhã, tarde e noite. A faixa superior troca o dia, o progresso considera apenas esse dia e Hoje retorna à data atual.
+
+Validação: `node --test lib/planner.test.mjs lib/finance.test.mjs lib/profile-preferences.test.mjs` e `npx tsc --noEmit`. Contrato e limites de sincronização em [Temas da conta](docs/TEMAS-DA-CONTA.md).
+
 ## Correção de planejamento por data · 2.9.2
 
 As tarefas agora possuem `scheduled_date`. A interface filtra pela data selecionada, e movimentações preservam a hierarquia e atualizam todo o grupo. O editor mostra a data real e a tarefa mãe com a data dela; os seletores são nativos para maior estabilidade no celular.

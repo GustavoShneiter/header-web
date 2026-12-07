@@ -1,0 +1,10 @@
+{
+  "id": "modern-design",
+  "name": "Modern design",
+  "version": 1,
+  "files": [
+    "/themes/modern-design/v1/manrope.woff2",
+    "/themes/modern-design/v1/manrope.ttf"
+  ],
+  "accent": "neon"
+}

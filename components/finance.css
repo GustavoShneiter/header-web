@@ -1,0 +1,197 @@
+/* Header banking surface: compact actions, graphite balance, data before explanation. */
+.finance-next {
+  --fn-muted: color-mix(in srgb, var(--ink) 70%, var(--bg));
+  --fn-positive: #236d56;
+  --fn-negative: #ac3e35;
+  --fn-wallet: #202124;
+  --fn-wallet-ink: #f9f9fa;
+  --fn-wallet-muted: #c3c4cb;
+  --fn-control: color-mix(in srgb, var(--ink) 35%, var(--bg));
+  --fn-series-0: var(--accent);
+  --fn-series-1: #9a81dc;
+  --fn-series-2: #5daca7;
+  --fn-series-3: #96989e;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  color: var(--ink);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme=dark] .finance-next {
+  --fn-positive: #80ccb0;
+  --fn-negative: #ffaaa0;
+  --fn-wallet: #242529;
+}
+.finance-next * {box-sizing: border-box}
+.finance-next :is(button,a,input,select) {touch-action: manipulation}
+.finance-next button {font: inherit; cursor: pointer}
+.finance-next button:disabled {cursor: not-allowed; opacity: .5}
+.finance-next :is(h1,h2,p) {margin: 0}
+.finance-next h1 {font-family: inherit; font-size: 30px; font-weight: 650; letter-spacing: -.03em; line-height: 1.2}
+.finance-next h2 {font-size: 17px; font-weight: 600; line-height: 1.4; letter-spacing: -.015em}
+.finance-next p {color: var(--fn-muted); font-size: 14px; line-height: 1.6}
+.finance-next small {color: var(--fn-muted); font-size: 12px; line-height: 1.6}
+.finance-next :is(button,a,input,select):focus-visible {outline: 2px solid var(--ink); outline-offset: 4px}
+.finance-next ::selection {background: var(--accent); color: var(--accent-ink)}
+.finance-next input {caret-color: var(--ink)}
+.finance-next :is(input,select)::placeholder {color: var(--fn-muted); opacity: 1}
+.fn-heading {display: flex; align-items: center; justify-content: space-between; gap: 24px; margin: 12px 0 28px}
+.fn-nav {display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--soft)}
+.fn-nav button {min-height: 40px; padding: 8px 20px; border: 0; border-radius: 999px; background: transparent; color: var(--fn-muted); font-size: 13px; font-weight: 500}
+.fn-nav button[aria-current=page] {background: var(--ink); color: var(--bg)}
+.fn-nav button:not([aria-current]):hover {color: var(--ink)}
+/* 1040px canvas: 544px main + 48px gap + 448px categories. */
+.fn-home-grid {display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.95fr); grid-template-areas: "wallet categories" "actions categories" "signal categories" "plans categories"; column-gap: 48px; align-items: start}
+.fn-wallet {grid-area: wallet; min-width: 0; padding: 20px 24px 24px; border-radius: 16px; background: var(--fn-wallet); color: var(--fn-wallet-ink)}
+.fn-wallet-head {display: flex; align-items: center; justify-content: space-between; gap: 8px}
+.fn-wallet-head h2 {font-size: 14px; font-weight: 500; color: var(--fn-wallet-muted)}
+.fn-wallet-head>div {display: flex; gap: 0}
+.fn-icon {display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 8px; background: transparent; border: 0; border-radius: 50%; color: var(--fn-muted)}
+.fn-icon:hover {background: var(--soft); color: var(--ink)}
+.fn-wallet .fn-icon {color: var(--fn-wallet-muted)}
+.fn-wallet .fn-icon:hover {background: #34363b; color: var(--fn-wallet-ink)}
+.fn-wallet :is(button,a):focus-visible {outline-color: var(--fn-wallet-ink)}
+.fn-balance-value {display: block; margin: 8px 0 28px; font-size: clamp(32px,4vw,44px); font-weight: 550; line-height: 1.15; letter-spacing: -.035em; overflow-wrap: anywhere}
+.fn-wallet .fn-negative {color: #ffaaa0}
+.fn-wallet-totals {display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-top: 20px; border-top: 1px solid #45464b}
+.fn-wallet-totals button {display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 0; border: 0; background: transparent; text-align: left; color: var(--fn-wallet-ink)}
+.fn-wallet-totals button>span {display: flex; gap: 6px; align-items: center; color: var(--fn-wallet-muted); font-size: 12px}
+.fn-wallet-totals strong {max-width: 100%; font-size: 20px; font-weight: 500; overflow-wrap: anywhere; letter-spacing: -.02em}
+.fn-wallet-totals button:first-child svg {color: #8dd5b6}
+.fn-wallet-totals button:hover strong {text-decoration: underline; text-underline-offset: 4px}
+.fn-shortcuts {grid-area: actions; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; padding: 24px 0}
+.fn-shortcuts button {display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; padding: 0; border: 0; background: transparent; color: var(--ink); font-size: 13px; font-weight: 500}
+.fn-shortcuts button>span {display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: var(--soft); transition: background-color 150ms ease-out}
+.fn-shortcuts button:first-child>span {background: var(--accent); color: var(--accent-ink)}
+.fn-shortcuts button:hover>span {background: color-mix(in srgb,var(--ink) 12%,var(--soft))}
+.fn-shortcuts button:first-child:hover>span {background: color-mix(in srgb,var(--accent) 80%,var(--bg))}
+.fn-signal {grid-area: signal; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--ink); text-align: left; font-size: 13px!important}
+.fn-signal>svg {flex: none; color: var(--fn-muted)}
+.fn-signal>span:first-of-type {flex: 1; min-width: 0}
+.fn-signal-track {display: block; flex: 0 1 72px; height: 4px; background: var(--line); border-radius: 4px; overflow: hidden}
+.fn-signal-track>span {display: block; height: 100%; background: var(--accent-deep)}
+.fn-signal-negative .fn-signal-track>span {background: var(--fn-negative)}
+.fn-signal:hover {background: var(--soft)}
+.fn-section-heading {display: flex; justify-content: space-between; align-items: center; gap: 12px}
+.fn-text-action {display: inline-flex; align-items: center; justify-content: flex-start; gap: 4px; min-height: 44px; padding: 8px 0; border: 0; background: transparent; color: var(--ink); font-size: 12px!important; font-weight: 500!important; line-height: 1.4; text-align: left}
+.fn-text-action:hover {text-decoration: underline; text-underline-offset: 4px}
+.fn-purchases {grid-area: plans; min-width: 0; margin-top: 24px}
+.fn-plan-grid {display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px}
+.fn-plan-tile {position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; padding: 16px; border: 0; border-radius: 12px; background: var(--soft); color: var(--ink); text-align: left}
+.fn-plan-tile>svg:first-child {margin-bottom: 8px; color: var(--fn-muted)}
+.fn-plan-tile strong {font-size: 13px; line-height: 1.5; font-weight: 500; overflow-wrap: anywhere}
+.fn-plan-tile>span {margin-top: auto; font-size: 16px; font-weight: 600}
+.fn-plan-tile .fn-plan-arrow {position: absolute; top: 16px; right: 12px; color: var(--fn-muted)}
+.fn-plan-tile:hover {background: color-mix(in srgb,var(--ink) 8%,var(--soft))}
+.fn-new-plan {display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; padding: 16px; border: 0; border-radius: 12px; background: var(--soft); color: var(--ink); text-align: left; font-size: 13px!important}
+.fn-new-plan span {flex: 1}
+.fn-category-panel {grid-area: categories; min-width: 0; padding-left: 32px; border-left: 1px solid var(--line)}
+.fn-distribution {display: flex; justify-content: center; margin: 8px auto 12px}
+.fn-ring {position: relative; width: 232px; height: 232px}
+.fn-ring svg {display: block; width: 100%; height: 100%}
+.fn-ring circle {fill: none; stroke-width: 12px}
+.fn-ring-track {stroke: var(--line)}
+.fn-ring-part {stroke: var(--series)}
+.fn-series-0 {--series: var(--fn-series-0)}
+.fn-series-1 {--series: var(--fn-series-1)}
+.fn-series-2 {--series: var(--fn-series-2)}
+.fn-series-3 {--series: var(--fn-series-3)}
+.fn-ring>div {position: absolute; inset: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center}
+.fn-ring span {font-size: 12px; color: var(--fn-muted)}
+.fn-ring strong {max-width: 100%; font-size: 21px; font-weight: 600; letter-spacing: -.02em; overflow-wrap: anywhere}
+.fn-category-list>button {display: flex; gap: 12px; align-items: center; width: 100%; min-height: 68px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); text-align: left}
+.fn-category-list>button>span {flex: 1; min-width: 0; font-size: 13px; overflow-wrap: anywhere}
+.fn-category-list small {display: block}
+.fn-category-list strong {font-size: 14px; font-weight: 500; white-space: nowrap}
+.fn-category-list>button>svg {color: var(--fn-muted); flex: none}
+.fn-category-list>button:hover>span {text-decoration: underline; text-underline-offset: 4px}
+.fn-category-dot {display: block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--series)}
+.fn-all-categories {width: 100%; justify-content: space-between; margin-top: 8px}
+.fn-other-categories {font-size: 13px!important}
+.fn-primary {display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: 13px!important; font-weight: 500!important; line-height: 1.4}
+.fn-primary:hover {background: color-mix(in srgb,var(--ink) 86%,var(--bg))}
+.finance-next .fn-positive {color: var(--fn-positive)}
+.finance-next .fn-negative {color: var(--fn-negative)}
+.fn-ledger>.fn-section-heading {margin-bottom: 20px}
+.fn-ledger .fn-section-heading p {font-size: 13px; margin-top: 6px}
+.fn-kind-filter {display: flex; gap: 8px; margin: 0 0 16px}
+.fn-kind-filter button {min-height: 44px; padding: 8px 18px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--fn-muted); font-size: 13px}
+.fn-kind-filter button[aria-pressed=true] {background: var(--ink); border-color: var(--ink); color: var(--bg)}
+.fn-filters {display: flex; gap: 12px; margin-bottom: 16px}
+.fn-search,.fn-select,.fn-currency-input {display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 1px solid var(--fn-control); border-radius: 12px; background: transparent; color: var(--fn-muted)}
+.fn-search {flex: 1; max-width: 440px}
+.fn-search svg,.fn-select svg {flex: none}
+.fn-search input,.fn-select select,.fn-currency-input input {width: 100%; min-width: 0; padding: 10px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--ink); font: inherit; font-size: 16px; outline-offset: 1px!important} /* taste-skill-ignore: removes inherited input elevation */
+.fn-select select {font-size: 14px}
+.fn-record {display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line)}
+.fn-record-main {display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; min-height: 56px; padding: 4px 0; text-align: left; border: 0; background: transparent; color: var(--ink)}
+.fn-record-main>svg {color: var(--fn-muted); flex: none}
+.fn-record-main>span {min-width: 0}
+.fn-record-main strong {display: block; font-size: 14px; font-weight: 500; overflow-wrap: anywhere}
+.fn-record-main small {display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%}
+.fn-record-main:hover strong {text-decoration: underline; text-underline-offset: 4px}
+.fn-amount {flex: none; text-align: right; font-size: 15px; font-weight: 500; white-space: nowrap}
+.fn-filter-summary {display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 13px; color: var(--fn-muted)}
+.fn-planned-totals {display: flex; gap: 32px; padding: 16px 0 24px}
+.fn-planned-totals>span {font-size: 12px; color: var(--fn-muted)}
+.fn-planned-totals strong {display: block; margin-top: 4px; font-size: 22px; color: var(--ink); font-weight: 500}
+.fn-empty {padding: 32px 0; color: var(--fn-muted); font-size: 14px; line-height: 1.6}
+/* These details live in the existing dialog, outside .finance-next in the portal. */
+.fn-analysis-detail,.fn-simulator {--fn-muted: color-mix(in srgb,var(--ink) 72%,var(--bg)); color: var(--ink)}
+.fn-simulator>label {display: block; font-size: 13px; margin: 0 0 8px}
+.fn-simulator {font-variant-numeric: tabular-nums}
+.fn-simulation-result {margin: 24px 0}
+.fn-simulation-result>span {font-size: 13px; color: var(--fn-muted)}
+.fn-simulation-result>strong {display: block; font-size: 32px; font-weight: 550; overflow-wrap: anywhere; margin: 6px 0}
+.fn-simulation-result>p {font-size: 13px; color: var(--fn-muted)}
+.fn-simulator .fn-negative {color: #ac3e35}
+html[data-theme=dark] .fn-simulator .fn-negative {color: #ffaaa0}
+.fn-simulator>.fn-primary {width: 100%}
+.fn-currency-input {border-color: var(--line); color: var(--fn-muted)}
+.fn-currency-input input {caret-color: var(--ink)}
+.fn-currency-input input:focus-visible {outline: 2px solid var(--ink)}
+.fn-currency-input input::placeholder {color: var(--fn-muted)}
+.fn-analysis-detail dl {margin: 0 0 20px; font-variant-numeric: tabular-nums}
+.fn-analysis-detail dl>div {display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line)}
+.fn-analysis-detail dt {color: var(--fn-muted); font-size: 14px}
+.fn-analysis-detail dd {margin: 0; font-size: 16px; font-weight: 500}
+.fn-analysis-detail p {font-size: 14px; line-height: 1.6; margin: 8px 0}
+.fn-analysis-detail small {display: block; color: var(--fn-muted); line-height: 1.6; margin: 16px 0}
+.fn-analysis-detail>.fn-primary {width: 100%; margin-top: 8px}
+@media(max-width:900px) {
+  .fn-home-grid {column-gap: 32px; grid-template-columns: minmax(0,1fr) minmax(0,.9fr)}
+  .fn-category-panel {padding-left: 24px}
+  .fn-wallet {padding-inline: 20px}
+  .fn-ring {width: 208px; height: 208px}
+  .fn-shortcuts {gap: 8px}
+}
+@media(max-width:700px) {
+  .fn-heading {display: block; margin: 8px 0 20px}
+  .fn-heading h1 {font-size: 26px; margin-bottom: 20px}
+  .fn-nav {width: 100%; border-radius: 999px}
+  .fn-nav button {flex: 1; min-height: 40px; padding-inline: 8px; font-size: 12px}
+  .fn-home-grid {display: flex; flex-direction: column; gap: 0}
+  .fn-wallet {width: 100%; order: 0}
+  .fn-shortcuts {width: 100%; order: 1}
+  .fn-signal {order: 2}
+  .fn-category-panel {width: 100%; order: 3; margin-top: 24px; padding: 24px 0 0; border: 0; border-top: 1px solid var(--line)}
+  .fn-purchases {width: 100%; order: 4}
+  .fn-ring {width: 216px; height: 216px}
+  .fn-balance-value {font-size: 38px}
+  .fn-shortcuts {padding: 20px 0; gap: 8px}
+  .fn-shortcuts button>span {width: 56px; height: 56px}
+  .fn-shortcuts button {font-size: 12px}
+  .fn-signal {font-size: 12px!important; gap: 8px; padding-inline: 12px}
+  .fn-signal-track {flex-basis: 44px}
+  .fn-plan-tile {padding: 16px}
+  .fn-record {gap: 8px; flex-wrap: wrap}
+  .fn-record-main {gap: 8px; flex-basis: 35%}
+  .fn-record-main>svg {display: none}
+  .fn-record .fn-amount {font-size: 14px}
+  .fn-filters {flex-direction: column}
+  .fn-search {max-width: none}
+  .fn-ledger>.fn-section-heading {align-items: flex-start}
+  .fn-planned-totals {gap: 24px; flex-wrap: wrap}
+}
+@media(prefers-reduced-motion:reduce) {.fn-shortcuts button>span {transition: none}}

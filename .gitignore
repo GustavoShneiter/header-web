@@ -49,3 +49,6 @@ next-env.d.ts
 *.tsbuildinfo
 *.tar.gz
 *.tgz
+
+# Local visual exploration, captures and review state.
+/.impeccable/

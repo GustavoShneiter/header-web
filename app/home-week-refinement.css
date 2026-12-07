@@ -193,3 +193,7 @@ html[data-font=compact] .workspace .page-heading h1,html[data-font=compact] .apk
 .planner-modal .settings-heading p,.planner-modal .profile-save span{color:var(--muted)!important}
 .appearance-popover,html[data-theme=dark] .appearance-popover{border:1px solid var(--line)!important;background:var(--panel)!important;color:var(--ink)!important;box-shadow:0 16px 38px #0003!important;backdrop-filter:none!important}
 .appearance-popover .appearance-option{border-color:var(--line)!important;background:transparent!important;color:var(--ink)!important}
+
+/* Neon keeps a dark ink on bright controls and a readable text accent. */
+html[data-accent=neon]{--accent:#a3ff12;--accent-deep:#436900;--accent-ink:#142000}
+html[data-theme=dark][data-accent=neon]{--accent:#a3ff12;--accent-deep:#b8ff4f;--accent-ink:#142000}

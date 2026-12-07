@@ -46,7 +46,7 @@ export async function POST(request:Request){
   }else if(body.table==="header_finance_items"){
    await sql`insert into header_finance_items (id,owner_id,kind,title,category,amount,description,product_url,photo_url,updated_at) values (${String(source.id)},${ownerId},${String(source.kind??"planned")},${String(source.title??"")},${String(source.category??"")},${Number(source.amount??0)},${String(source.description??"")},${String(source.product_url??"")},${String(source.photo_url??"")},now()) on conflict (id) do update set kind=excluded.kind,title=excluded.title,category=excluded.category,amount=excluded.amount,description=excluded.description,product_url=excluded.product_url,photo_url=excluded.photo_url,updated_at=now() where header_finance_items.owner_id=${ownerId}`;
   }else if(body.table==="header_profiles"){
-   await sql`insert into header_profiles (id,display_name,preferences,updated_at) values (${ownerId},${String(source.display_name??"")},${JSON.stringify(source.preferences??{})},now()) on conflict (id) do update set display_name=excluded.display_name,preferences=excluded.preferences,updated_at=now()`;
+   await sql`insert into header_profiles (id,display_name,preferences,updated_at) values (${ownerId},${String(source.display_name??"")},${JSON.stringify(source.preferences??{})}::jsonb,now()) on conflict (id) do update set display_name=case when ${source.display_name!==undefined} then excluded.display_name else header_profiles.display_name end,preferences=header_profiles.preferences||excluded.preferences,updated_at=now()`;
   }else return badRequest("Tabela inválida.");
  }
  return Response.json({ok:true});

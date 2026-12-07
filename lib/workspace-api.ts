@@ -52,3 +52,8 @@ export async function uploadFinancePhoto(item:FinanceItem,file:File){
  const data=await responseJson(await fetch("/api/finance/upload",{method:"POST",body:form}));
  return String(data.url??"");
 }
+
+export async function patchAccountProfile(preferences:Record<string,unknown>,displayName?:string){
+ const data=await responseJson(await fetch("/api/profile",{method:"PATCH",headers:{"content-type":"application/json"},body:JSON.stringify({preferences,...(displayName!==undefined?{display_name:displayName}:{})})}));
+ return data.profile as {display_name:string;preferences:Record<string,unknown>};
+}

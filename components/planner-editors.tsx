@@ -52,7 +52,7 @@ export function EventEditor({initial,onSave,onClose}:{initial:Event;onSave:(e:Ev
   </fieldset></form></Modal>;
 }
 
-export function HabitEditor({initial,onSave,onClose}:{initial:Habit;onSave:(h:Habit)=>Promise<void>;onClose:()=>void}){
+export function HabitEditor({initial,onSave,onClose,onArchive}:{initial:Habit;onSave:(h:Habit)=>Promise<void>;onClose:()=>void;onArchive?:()=>Promise<void>}){
   const [draft,setDraft]=useState(initial);const [busy,setBusy]=useState(false);const [error,setError]=useState("");
   async function submit(e:FormEvent){e.preventDefault();if(!draft.days.length){setError("Escolha pelo menos um dia.");return;}setBusy(true);setError("");try{await onSave({...draft,title:draft.title.trim()});onClose();}catch(e){setError(errorText(e));}finally{setBusy(false);}}
   return <Modal title="Seu hábito" description="Pequenas ações que merecem espaço na sua rotina." onClose={()=>{if(!busy)onClose();}}><form onSubmit={submit} className="editor-form"><fieldset disabled={busy}>
@@ -60,16 +60,18 @@ export function HabitEditor({initial,onSave,onClose}:{initial:Habit;onSave:(h:Ha
     <Field label="Meta"><input value={draft.goal} onChange={e=>setDraft({...draft,goal:e.target.value})} placeholder="Por exemplo: ler 20 minutos"/></Field>
     <p className="field-label">Dias da semana</p><div className="day-checks">{dayNames.map((d,i)=><label key={d}><Checkbox checked={draft.days.includes(i)} onCheckedChange={on=>setDraft({...draft,days:on?[...draft.days,i]:draft.days.filter(n=>n!==i)})} aria-label={d}/>{d.slice(0,3)}</label>)}</div>
     <Field label="Cor"><input type="color" value={draft.color} onChange={e=>setDraft({...draft,color:e.target.value})}/></Field>
+    {onArchive&&<button type="button" className="text-button" onClick={async()=>{setBusy(true);setError("");try{await onArchive();onClose();}catch(reason){setError(errorText(reason));}finally{setBusy(false);}}}>{initial.archived?"Reativar":"Arquivar"}</button>}
     {error&&<p role="alert" className="form-error">{error}</p>}<div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancelar</button><button className="primary-button">{busy?"Salvando…":"Salvar hábito"}</button></div>
   </fieldset></form></Modal>;
 }
 
-export function ChallengeEditor({initial,onSave,onClose}:{initial:Challenge;onSave:(c:Challenge)=>Promise<void>;onClose:()=>void}){
+export function ChallengeEditor({initial,onSave,onClose,onArchive}:{initial:Challenge;onSave:(c:Challenge)=>Promise<void>;onClose:()=>void;onArchive?:()=>Promise<void>}){
   const [draft,setDraft]=useState(initial);const [busy,setBusy]=useState(false);const [error,setError]=useState("");
   async function submit(e:FormEvent){e.preventDefault();setBusy(true);try{await onSave({...draft,title:draft.title.trim()});onClose();}catch(e){setError(errorText(e));}finally{setBusy(false);}}
   return <Modal title="Desafio 1% melhor" description="Escolha uma situação e um pequeno passo para evoluir." onClose={()=>{if(!busy)onClose();}}><form onSubmit={submit} className="editor-form"><fieldset disabled={busy}>
     <Field label="Nome do desafio"><input autoFocus required maxLength={240} value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/></Field>
     {([["situation","Situação que quero melhorar"],["desired","Onde quero chegar"],["strategy","Minha estratégia"]] as const).map(([key,label])=><Field label={label} key={key}><textarea rows={2} value={draft[key]} onChange={e=>setDraft({...draft,[key]:e.target.value})}/></Field>)}
+    {onArchive&&<button type="button" className="text-button" onClick={async()=>{setBusy(true);setError("");try{await onArchive();onClose();}catch(reason){setError(errorText(reason));}finally{setBusy(false);}}}>{initial.archived?"Reativar":"Arquivar"}</button>}
     {error&&<p role="alert" className="form-error">{error}</p>}<div className="modal-actions"><button type="button" className="secondary-button" onClick={onClose}>Cancelar</button><button className="primary-button">{busy?"Salvando…":"Salvar desafio"}</button></div>
   </fieldset></form></Modal>;
 }
