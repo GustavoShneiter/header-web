@@ -1,5 +1,6 @@
 "use client";
 
+import {Banks,useBanks} from "./banks";
 import {useId,useMemo,useState} from "react";
 import {ArrowDownLeft,ArrowUpRight,ArrowRight,Calculator,ChevronRight,ExternalLink,Eye,EyeOff,ImageIcon,Info,Plus,Search,ShoppingBag,SlidersHorizontal,Trash2,Wallet,X} from "lucide-react";
 import {financeSummary,matchesFinance,simulatePurchase} from "@/lib/finance.mjs";
@@ -58,7 +59,9 @@ function CategoryRing({categories,total,hidden}:{categories:ReturnType<typeof fi
   </div>;
 }
 
-export default function Finance({items,busy,onSave,onDelete}:{items:FinanceItem[];busy:boolean;onSave:(item:FinanceItem,photo:File|null)=>Promise<void>;onDelete:(item:FinanceItem)=>Promise<void>}) {
+export default function Finance({items,busy,onSave,onDelete,userId}:{userId?:string;items:FinanceItem[];busy:boolean;onSave:(item:FinanceItem,photo:File|null)=>Promise<void>;onDelete:(item:FinanceItem)=>Promise<void>}) {
+  const banks=useBanks(userId);
+  const [statement,setStatement]=useState(false);
   const [editing,setEditing]=useState<FinanceItem|null>(null);
   const [deleting,setDeleting]=useState<FinanceItem|null>(null);
   const [removing,setRemoving]=useState(false);
@@ -84,7 +87,7 @@ export default function Finance({items,busy,onSave,onDelete}:{items:FinanceItem[
   const analysis=hidden?"Valores ocultos":summary.income===0?"Adicione sua renda":summary.balance<0?showMoney(-summary.balance)+" acima da renda":Math.round(summary.committed??0)+"% da renda em contas";
 
   function navigate(area:Area,filter:KindFilter="all",group="") {
-    setTab(area);setKindFilter(filter);setQuery("");setCategory(group);setError("");
+    setStatement(false);setTab(area);setKindFilter(filter);setQuery("");setCategory(group);setError("");
   }
   function editNew(kind:FinanceItem["kind"]) {setEditing(blank(kind));}
   async function remove() {
@@ -100,10 +103,12 @@ export default function Finance({items,busy,onSave,onDelete}:{items:FinanceItem[
     <header className="fn-heading">
       <h1>Finanças</h1>
       <nav className="fn-nav" aria-label="Áreas financeiras">
-        {([["overview","Resumo"],["activity","Lançamentos"],["planned","Planos"]] as const).map(([id,label])=><button key={id} aria-current={tab===id?"page":undefined} onClick={()=>navigate(id)}>{label}</button>)}
+        {([["overview","Resumo"],["activity","Movimentações"],["planned","Planos"]] as const).map(([id,label])=><button key={id} aria-current={tab===id?"page":undefined} onClick={()=>navigate(id)}>{label}</button>)}
       </nav>
     </header>
-    {tab==="overview"?<div className="fn-home-grid">
+    {tab==="activity"&&banks.visible&&<div className="fn-kind-filter"><button aria-pressed={!statement} onClick={()=>setStatement(false)}>Meus registros</button><button aria-pressed={statement} onClick={()=>setStatement(true)}>Extrato bancário</button></div>}
+    {banks.visible&&(tab==="overview"||(tab==="activity"&&statement))&&<Banks model={banks} statement={tab==="activity"} money={showMoney} hidden={hidden} toggle={()=>setHidden(!hidden)} open={()=>{navigate("activity");setStatement(true)}}/>}
+    {tab==="activity"&&statement&&banks.visible?null:tab==="overview"?<div className="fn-home-grid">
         <section className="fn-wallet" aria-labelledby="fn-balance-title">
           <div className="fn-wallet-head"><h2 id="fn-balance-title">Saldo previsto</h2><div><button className="fn-icon" aria-label="Entender o saldo previsto" onClick={()=>setPanel("analysis")}><Info size={18}/></button><button className="fn-icon" aria-label={hidden?"Mostrar valores":"Ocultar valores"} aria-pressed={hidden} onClick={()=>setHidden(!hidden)}>{hidden?<EyeOff size={20}/>:<Eye size={20}/>}</button></div></div>
           <strong className={"fn-balance-value "+(summary.balance<0?"fn-negative":"")}>{showMoney(summary.balance)}</strong>

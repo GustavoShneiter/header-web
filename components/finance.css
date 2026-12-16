@@ -195,3 +195,12 @@ html[data-theme=dark] .fn-simulator .fn-negative {color: #ffaaa0}
   .fn-planned-totals {gap: 24px; flex-wrap: wrap}
 }
 @media(prefers-reduced-motion:reduce) {.fn-shortcuts button>span {transition: none}}
+
+.fn-banks {padding:20px;border:1px solid var(--line);border-radius:18px;margin-bottom:20px;min-width:0}
+.fn-banks summary,.fn-banks select {cursor:pointer;margin:12px 0;color:var(--fn-muted);font-size:14px}
+.fn-banks select {max-width:100%;padding:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px}
+.bank-line {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line);font-size:14px}
+.bank-line span {overflow-wrap:anywhere}
+.bank-line strong {white-space:nowrap}
+.bank-line small {display:block;color:var(--fn-muted);margin-top:4px}
+@media(max-width:400px){.finance-next .fn-nav button,.finance-next .fn-kind-filter button{padding-inline:6px;font-size:12px}}
